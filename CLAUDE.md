@@ -58,14 +58,15 @@ npx jest -t "recalculateTotals"                     # one test by name
 npm run db:generate             # emit a migration after editing src/db/schema.ts
 npm run db:studio               # browse the schema in Drizzle Studio
 npm run doctor                  # expo-doctor; must stay 21/21
-npm run android | npm run ios   # build + run the dev client
 npm start                       # dev server for an already-installed dev client
-npm run prebuild                # regenerate android/ and ios/
+npx eas-cli build -p android --profile preview --non-interactive --no-wait   # cloud build, the only way to build
 ```
 
 No env setup is needed — the app runs fully offline with no `.env` at all. Copy `.env.example` to `.env.local` only when pointing at a real backend.
 
 ## Non-negotiable constraints
+
+- **Never build on the local machine, ever.** Every Android/iOS build goes through EAS cloud (`eas build ... --no-wait`). That rules out `npm run android`/`ios`, `npx expo run:*`, `gradlew assemble*`/`bundle*`, `xcodebuild`, and `expo prebuild`. The machine doesn't have the disk space for a native build. If a build is needed, trigger it on EAS. If EAS can't be used, stop and tell the user rather than falling back to a local build. Installing an APK EAS already built with `adb install` is fine.
 
 - **Development build only, no Expo Go.** SQLite, MMKV, Reanimated 4 and the camera modules all need custom native code.
 - **No web target.** `app.config.ts` declares `platforms: ['ios', 'android']` and no `web` block. Don't add web fallbacks.

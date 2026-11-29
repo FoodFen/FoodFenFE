@@ -52,7 +52,8 @@
       "autoIncrement": true,
       "env": {
         "APP_VARIANT": "production",
-        "EXPO_PUBLIC_API_URL": "https://foodfenbe.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://foodfenbe.onrender.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "873433543786-o87gut9tlr68v2bpg186e0th5ge5ticl.apps.googleusercontent.com"
       }
     }
   },
