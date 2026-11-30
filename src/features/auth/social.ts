@@ -39,6 +39,8 @@ export async function getGoogleIdToken(): Promise<string | null> {
   ensureGoogleConfigured();
 
   await GoogleSignin.hasPlayServices();
+  // Without this the SDK silently reuses the last signed-in account instead of showing the picker.
+  await GoogleSignin.signOut().catch(() => null);
   const response = await GoogleSignin.signIn();
 
   // Verified against the installed version (16.1.5)'s type declarations:
