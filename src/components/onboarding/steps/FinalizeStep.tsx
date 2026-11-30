@@ -219,15 +219,15 @@ function FinalizeResults({ draft, onDone }: FinalizeStepProps) {
             {t('onboardingFinalize', 'yourBmi')}
           </Text>
         </View>
-        <View className="flex-row items-baseline gap-2">
+        <View className="flex-row items-center gap-2">
           <Text variant="display" className="text-3xl">
             {bmiValue.toFixed(1)}
           </Text>
-          <Text variant="body" tone="muted">
-            {t('onboardingFinalize', 'yourWeightIs')}
-          </Text>
-          <Text variant="label" tone="brand">
-            {t('bmiCategory', category)}
+          <Text variant="body" tone="muted" className="flex-1">
+            {t('onboardingFinalize', 'yourWeightIs')}{' '}
+            <Text variant="label" tone="brand">
+              {t('bmiCategory', category)}
+            </Text>
           </Text>
         </View>
         <View className="relative w-full">

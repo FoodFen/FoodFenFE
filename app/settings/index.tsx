@@ -330,8 +330,10 @@ export default function SettingsScreen() {
                 invalidMessage={t('settings', 'mascotSleepInvalid')}
               />,
               <View key="lag" className="gap-1 py-3 pl-8 pr-4">
-                <View className="flex-row items-center justify-between">
-                  <Text variant="body">{t('settings', 'mascotWaterLag')}</Text>
+                <View className="flex-row items-center justify-between gap-3">
+                  <Text variant="body" className="flex-1">
+                    {t('settings', 'mascotWaterLag')}
+                  </Text>
                   <View className="flex-row items-center gap-3">
                     <Pressable
                       onPress={() => setMascotWaterLagPct(mascotWaterLagPct - WATER_LAG_STEP)}
