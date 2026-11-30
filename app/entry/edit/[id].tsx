@@ -196,7 +196,9 @@ function EditForm({ entry }: { entry: FoodEntry }) {
             onChangeText={setEmoji}
             selectTextOnFocus
             accessibilityLabel={t('logManual', 'chooseEmojiA11y')}
-            className="h-12 w-12 rounded-card border border-border bg-surface text-center text-[21px]"
+            textAlignVertical="center"
+            style={{ includeFontPadding: false }}
+            className="h-12 w-12 p-0 rounded-card border border-border bg-surface text-center text-[21px]"
           />
           <TextInput
             className="h-12 flex-1 rounded-card border border-border bg-surface px-3 font-sans text-[14px] text-fg"

@@ -440,7 +440,9 @@ export default function ManualEntryScreen() {
                 onChangeText={(next) => setEmoji(next)}
                 selectTextOnFocus
                 accessibilityLabel={t('logManual', 'chooseEmojiA11y')}
-                className="h-11 w-11 rounded-card border border-border bg-surface text-center text-[21px]"
+                textAlignVertical="center"
+                style={{ includeFontPadding: false }}
+                className="h-12 w-12 p-0 rounded-card border border-border bg-surface text-center text-[21px]"
               />
 
               <TextInput
