@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useWeightAsOf } from '@/features/dashboard/queries';
 import { useLogSheetStore } from '@/features/logging/store';
@@ -64,7 +66,14 @@ export function WeightSection({ day }: { day: DiaryDay }) {
           <Text variant="caption" tone="subtle">
             {t('dashboard', 'weightGoal').replace('{weight}', String(displayGoal))}
           </Text>
-          <Ionicons name="ellipsis-horizontal" size={16} color={colors.fgSubtle} />
+          <PressableScale
+            onPress={() => router.push('/settings/goals')}
+            accessibilityRole="button"
+            accessibilityLabel={t('dashboard', 'editWeightGoalA11y')}
+            hitSlop={8}
+          >
+            <Ionicons name="ellipsis-horizontal" size={16} color={colors.fgSubtle} />
+          </PressableScale>
         </View>
         <Text variant="caption" tone="subtle">
           {remainingCaption}

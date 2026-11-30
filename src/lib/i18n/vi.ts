@@ -524,6 +524,7 @@ export const vi = {
     addA11y: 'Thêm',
     viewEntriesA11y: 'Xem các món đã ghi',
     editWaterGoalA11y: 'Đổi mục tiêu nước',
+    editWeightGoalA11y: 'Sửa cân nặng mục tiêu',
     backToToday: 'Hôm nay',
     moreEntries: '+{count}',
     dayLoadError: 'Không tải được ngày này. Bạn thử lại nhé.',

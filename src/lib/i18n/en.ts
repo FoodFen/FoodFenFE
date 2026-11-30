@@ -506,6 +506,7 @@ export const en: DeepPartial<Translations> = {
     addA11y: 'Add',
     viewEntriesA11y: 'View logged meals',
     editWaterGoalA11y: 'Change water goal',
+    editWeightGoalA11y: 'Edit goal weight',
     backToToday: 'Today',
     moreEntries: '+{count}',
     dayLoadError: 'We couldn’t load that day. Try again?',
