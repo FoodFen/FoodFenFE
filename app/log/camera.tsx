@@ -176,11 +176,13 @@ export default function CameraScreen() {
         className="absolute inset-x-0 bottom-0 items-center gap-5 px-4"
       >
         {!code ? (
-          <View className="rounded-pill bg-black/50 px-4 py-2">
-            <Text variant="caption" className="text-center text-white">
-              {t('logCamera', 'hint')}
-            </Text>
-          </View>
+          aiAvailable ? (
+            <View className="rounded-pill bg-black/50 px-4 py-2">
+              <Text variant="caption" className="text-center text-white">
+                {t('logCamera', 'hint')}
+              </Text>
+            </View>
+          ) : null
         ) : lookup.isLoading ? (
           <View className="flex-row items-center gap-3 self-stretch rounded-card border border-border bg-surface px-4 py-3">
             <ActivityIndicator size="small" />
