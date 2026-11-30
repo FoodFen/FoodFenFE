@@ -400,7 +400,12 @@ export default function ManualEntryScreen() {
                 icon="alert-circle-outline"
                 title={t('logManual', 'aiUnavailableTitle')}
                 description={t('logManual', 'aiUnavailableDescription')}
+                actionLabel={t('logCamera', 'scanBarcode')}
+                onAction={() => router.push('/log/camera')}
               />
+              <Text variant="caption" tone="subtle" className="px-8 text-center">
+                {t('logCamera', 'offlineBarcodeOnly')}
+              </Text>
             </View>
           )
         ) : captureMode === 'describe' ? (

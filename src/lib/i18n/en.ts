@@ -384,6 +384,9 @@ export const en: DeepPartial<Translations> = {
     notFound: 'Product not found',
     lookupError: "Couldn't look up that barcode",
     shutterA11y: 'Take a photo of your meal',
+    scanBarcode: 'Scan barcode',
+    offlineBarcodeOnly:
+      'Offline: only barcode scanning works, and product info may not be the latest.',
     captureErrorTitle: "Couldn't take the photo",
   },
 

@@ -229,16 +229,24 @@ export default function CameraScreen() {
           </View>
         )}
 
-        <Pressable
-          onPress={() => void shoot()}
-          disabled={taking}
-          accessibilityRole="button"
-          accessibilityLabel={t('logCamera', 'shutterA11y')}
-          accessibilityState={{ disabled: taking }}
-          className="h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-white active:opacity-70"
-        >
-          <View className="h-14 w-14 rounded-full bg-white" />
-        </Pressable>
+        {aiAvailable ? (
+          <Pressable
+            onPress={() => void shoot()}
+            disabled={taking}
+            accessibilityRole="button"
+            accessibilityLabel={t('logCamera', 'shutterA11y')}
+            accessibilityState={{ disabled: taking }}
+            className="h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-white active:opacity-70"
+          >
+            <View className="h-14 w-14 rounded-full bg-white" />
+          </Pressable>
+        ) : (
+          <View className="rounded-pill bg-black/50 px-4 py-2">
+            <Text variant="caption" className="text-center text-white">
+              {t('logCamera', 'offlineBarcodeOnly')}
+            </Text>
+          </View>
+        )}
       </View>
     </View>
   );

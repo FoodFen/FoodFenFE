@@ -400,6 +400,9 @@ export const vi = {
     notFound: 'Không tìm thấy sản phẩm',
     lookupError: 'Chưa tra cứu được mã vạch',
     shutterA11y: 'Chụp ảnh bữa ăn',
+    scanBarcode: 'Quét mã vạch',
+    offlineBarcodeOnly:
+      'Đang offline: chỉ quét được mã vạch, thông tin sản phẩm có thể chưa phải bản mới nhất.',
     captureErrorTitle: 'Chưa chụp được ảnh',
   },
 
