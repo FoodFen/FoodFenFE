@@ -47,3 +47,6 @@ yarn-error.*
 
 # superpowers brainstorm/SDD scratch
 .superpowers/
+
+# Claude Code worktrees — here, not only in .git/info/exclude, because EAS reads .gitignore when packing the upload
+.claude/worktrees/
