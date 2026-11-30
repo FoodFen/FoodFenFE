@@ -46,7 +46,8 @@ export default function GoalsScreen() {
           gender: user.gender,
           birthYear: user.birthYear,
           height: user.height,
-          weightCurrent: user.weightCurrent,
+          weightCurrent:
+            logRepository.getWeightAsOf(user.id, todayKey())?.weight ?? user.weightCurrent,
           weightGoal: user.weightGoal,
           activityLevel: user.activityLevel,
           dietType: user.dietType,

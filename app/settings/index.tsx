@@ -11,6 +11,7 @@ import { ScrollScreen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TimePicker } from '@/components/ui/TimePicker';
 import { useAuthStore } from '@/features/auth/store';
+import { useWeightAsOf } from '@/features/dashboard/queries';
 import { useDiaryDay } from '@/features/diary/queries';
 import { useLogSheetStore } from '@/features/logging/store';
 import { requestNotificationPermission } from '@/features/notifications/permission';
@@ -52,6 +53,7 @@ export default function SettingsScreen() {
   const isPremium = useIsPremium();
 
   const { data: today } = useDiaryDay(todayKey());
+  const { data: latestWeight } = useWeightAsOf(todayKey());
   const presentLogSheet = useLogSheetStore((state) => state.present);
 
   const theme = useSettingsStore((state) => state.theme);
@@ -278,7 +280,7 @@ export default function SettingsScreen() {
         <SettingsRow label={t('profileBodyStats', 'sex')} value={genderLabel} />
         <SettingsRow label={t('profile', 'age')} value={`${ageFromBirthYear(user.birthYear)}`} />
         <SettingsRow label={t('profile', 'height')} value={`${user.height} cm`} />
-        <SettingsRow label={t('profileBodyStats', 'weight')} value={`${user.weightCurrent} kg`} />
+        <SettingsRow label={t('profileBodyStats', 'weight')} value={`${latestWeight?.weight ?? user.weightCurrent} kg`} />
         <SettingsRow
           label={t('onboardingGoal', 'goalWeightLabel')}
           value={`${user.weightGoal} kg`}
