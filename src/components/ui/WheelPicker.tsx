@@ -17,7 +17,7 @@ export interface WheelPickerProps<T extends string | number> {
   itemHeight?: number;
   visibleItemCount?: number;
   width?: number | 'auto' | `${number}%`;
-  /** A bold "132.3 kg"-style readout shown beside the wheel. */
+  /** A bold unit readout (e.g. "kg") hung off the wheel's right edge; the wheel itself stays centred. */
   sideLabel?: string;
 }
 
@@ -44,7 +44,13 @@ export function WheelPicker<T extends string | number>({
       visibleItemCount={visibleItemCount}
       width={width}
       enableScrollByTapOnItem
-      itemTextStyle={{ color: colors.fg, fontSize: 26, fontWeight: '700' }}
+      itemTextStyle={{
+        color: colors.fg,
+        fontSize: 26,
+        fontFamily: 'Inter_700Bold',
+        includeFontPadding: false,
+        textAlignVertical: 'center',
+      }}
       overlayItemStyle={{ borderTopWidth: 2, borderBottomWidth: 2, borderColor: colors.brand }}
     />
   );
@@ -52,11 +58,15 @@ export function WheelPicker<T extends string | number>({
   if (!sideLabel) return picker;
 
   return (
-    <View className="w-full flex-row items-center justify-center gap-3">
-      {picker}
-      <Text variant="heading" tone="brand" className="text-xl">
-        {sideLabel}
-      </Text>
+    <View className="w-full items-center">
+      <View>
+        {picker}
+        <View pointerEvents="none" className="absolute inset-y-0 left-full ml-3 justify-center">
+          <Text variant="heading" tone="brand" className="text-xl" numberOfLines={1}>
+            {sideLabel.trim()}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }
