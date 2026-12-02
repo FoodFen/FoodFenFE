@@ -142,9 +142,13 @@ export function getCatalogFood(id: string): CatalogFood | undefined {
   return FOODS_BY_ID.get(id) ?? getScannedFood(id);
 }
 
-/** Drinks are stored in grams (1 ml = 1 g) and only displayed as ml. */
+const ML_SERVING = /\d\s*ml\b/i;
+
+/** Drinks = the do-uong category, a barcode product sized in ml, or any serving measured in ml; stored in grams (1 ml = 1 g), displayed as ml. */
 export function unitOfFood(food: CatalogFood | undefined): 'g' | 'ml' {
-  return food && (food.category === 'do-uong' || food.liquid === true) ? 'ml' : 'g';
+  if (!food) return 'g';
+  if (food.category === 'do-uong' || food.liquid === true) return 'ml';
+  return food.servings.some((serving) => ML_SERVING.test(serving.label)) ? 'ml' : 'g';
 }
 
 export function quantityUnitFor(catalogFoodId: string | null | undefined): 'g' | 'ml' {
