@@ -28,6 +28,7 @@ export default function SignUpScreen() {
   const {
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<SignUpValues>({
     resolver: zodResolver(schema),
@@ -53,6 +54,13 @@ export default function SignUpScreen() {
       );
     } catch (error) {
       if (isApiError(error)) {
+        for (const [key, message] of Object.entries(error.fieldErrors ?? {})) {
+          if (key !== 'displayName' && key !== 'email' && key !== 'password') continue;
+
+          setError(key, {
+            message: key === 'email' && error.status === 400 ? t('auth', 'emailTaken') : message,
+          });
+        }
         setFormError(error.userMessage);
       } else {
         setFormError(t('auth', 'genericError'));

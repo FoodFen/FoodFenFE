@@ -253,6 +253,7 @@ export const en: DeepPartial<Translations> = {
     password: 'Password',
     invalidCredentials: 'That email or password doesn’t look right. Try again?',
     genericError: 'Something went wrong. Give it another try.',
+    emailTaken: 'This email already has an account. Try signing in.',
     signInSuccessTitle: 'You’re in',
     signInSuccessMessage: 'Good to see you again!',
     signUpSuccessTitle: 'Account created',

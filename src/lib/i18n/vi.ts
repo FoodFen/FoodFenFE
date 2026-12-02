@@ -269,6 +269,7 @@ export const vi = {
     password: 'Mật khẩu',
     invalidCredentials: 'Email hoặc mật khẩu chưa đúng, bạn thử lại nhé.',
     genericError: 'Có lỗi xảy ra. Bạn thử lại nhé.',
+    emailTaken: 'Email này đã có tài khoản. Bạn đăng nhập nhé.',
     signInSuccessTitle: 'Đăng nhập xong rồi',
     signInSuccessMessage: 'Chào mừng bạn quay lại!',
     signUpSuccessTitle: 'Tạo tài khoản xong rồi',
