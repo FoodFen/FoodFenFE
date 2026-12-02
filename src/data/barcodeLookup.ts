@@ -11,8 +11,9 @@ import { getScannedFood, saveScannedFood } from './foodCatalog';
  * with no network. One saved by an older version is re-fetched when online,
  * and the saved copy is returned if that fails. A fresh hit is saved there
  * (and resolves through `getCatalogFood` from then on). Misses are never
- * stored, and network failures propagate when nothing is saved so the caller
- * can tell "not found" from "could not look".
+ * stored; a product missing protein, carbs or fat counts as not found rather
+ * than recording 0 g. Network failures propagate when nothing is saved so the
+ * caller can tell "not found" from "could not look".
  */
 
 const OFF_URL = 'https://world.openfoodfacts.org/api/v2/product';
@@ -93,6 +94,13 @@ function toCatalogFood(
     n['energy-kcal_100g'] ??
     (n.energy_100g === undefined ? undefined : Math.round(n.energy_100g / KJ_PER_KCAL));
   if (kcal === undefined) return null;
+  if (
+    n.proteins_100g === undefined ||
+    n.carbohydrates_100g === undefined ||
+    n.fat_100g === undefined
+  ) {
+    return null;
+  }
 
   const id = `off:${code}`;
   const servingGrams = product.serving_quantity ?? 0;
@@ -127,9 +135,9 @@ function toCatalogFood(
     category: 'barcode',
     per100g: {
       kcal,
-      proteinG: n.proteins_100g ?? 0,
-      carbsG: n.carbohydrates_100g ?? 0,
-      fatG: n.fat_100g ?? 0,
+      proteinG: n.proteins_100g,
+      carbsG: n.carbohydrates_100g,
+      fatG: n.fat_100g,
       fiberG: n.fiber_100g ?? null,
     },
     servings,
