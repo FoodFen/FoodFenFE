@@ -31,8 +31,10 @@
       "channel": "preview",
       "env": {
         "APP_VARIANT": "preview",
-        "EXPO_PUBLIC_API_URL": "https://foodfenbe.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://52-77-127-56.sslip.io",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "873433543786-o87gut9tlr68v2bpg186e0th5ge5ticl.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "873433543786-sbkt9s8351deu7gsshviilh2mha72u0d.apps.googleusercontent.com",
+        "GOOGLE_IOS_URL_SCHEME": "com.googleusercontent.apps.873433543786-sbkt9s8351deu7gsshviilh2mha72u0d",
         "EXPO_PUBLIC_API_TIMEOUT_MS": "15000"
       },
       "android": {
@@ -52,7 +54,7 @@
       "autoIncrement": true,
       "env": {
         "APP_VARIANT": "production",
-        "EXPO_PUBLIC_API_URL": "https://foodfenbe.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://52-77-127-56.sslip.io",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "873433543786-o87gut9tlr68v2bpg186e0th5ge5ticl.apps.googleusercontent.com"
       }
     }
