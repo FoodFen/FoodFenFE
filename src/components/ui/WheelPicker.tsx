@@ -17,7 +17,7 @@ export interface WheelPickerProps<T extends string | number> {
   itemHeight?: number;
   visibleItemCount?: number;
   width?: number | 'auto' | `${number}%`;
-  /** A bold unit readout (e.g. "kg") hung off the wheel's right edge; the wheel itself stays centred. */
+  /** A bold unit readout (e.g. "kg") shown to the right of the wheel; the wheel itself stays centred. */
   sideLabel?: string;
 }
 
@@ -57,16 +57,20 @@ export function WheelPicker<T extends string | number>({
 
   if (!sideLabel) return picker;
 
+  const label = sideLabel.trim();
+
   return (
-    <View className="w-full items-center">
-      <View>
-        {picker}
-        <View pointerEvents="none" className="absolute inset-y-0 left-full ml-3 justify-center">
-          <Text variant="heading" tone="brand" className="text-xl" numberOfLines={1}>
-            {sideLabel.trim()}
-          </Text>
-        </View>
+    <View className="w-full flex-row items-center justify-center gap-3">
+      {/* Invisible twin of the label on the left keeps the wheel itself centred. */}
+      <View className="opacity-0" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text variant="heading" tone="brand" className="text-xl">
+          {label}
+        </Text>
       </View>
+      {picker}
+      <Text variant="heading" tone="brand" className="text-xl">
+        {label}
+      </Text>
     </View>
   );
 }
