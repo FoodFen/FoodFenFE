@@ -327,6 +327,10 @@ export function isGramServing(serving: CatalogServing): boolean {
   return serving.grams === 100 && /100\s*g/i.test(serving.label);
 }
 
+export function servingLabelFor(serving: CatalogServing, unit: 'g' | 'ml'): string {
+  return unit === 'ml' && isGramServing(serving) ? '100 ml' : serving.label;
+}
+
 export function findServing(
   food: CatalogFood,
   servingId: string,

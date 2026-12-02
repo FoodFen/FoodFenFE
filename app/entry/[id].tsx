@@ -10,6 +10,7 @@ import { ErrorState } from '@/components/ui/EmptyState';
 import { ScrollScreen } from '@/components/ui/Screen';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
+import { quantityUnitFor } from '@/data/foodCatalog';
 import { foodEmojiFor } from '@/features/diary/foodEmoji';
 import { useDeleteEntry, useEntry, useUpdateEntry } from '@/features/diary/queries';
 import { useIsPremium } from '@/features/profile/store';
@@ -57,6 +58,9 @@ export default function EntryDetailScreen() {
 
   const share = macroEnergyShare(entry);
   const totalG = entry.ingredients.reduce((sum, row) => sum + row.quantityG, 0);
+  const totalUnit = entry.ingredients.every((row) => quantityUnitFor(row.catalogFoodId) === 'ml')
+    ? 'ml'
+    : 'g';
 
   const setFeedback = (feedback: AiFeedback) => {
     haptics.selection();
@@ -150,7 +154,7 @@ export default function EntryDetailScreen() {
               <View className="flex-row items-baseline gap-1">
                 <Text variant="title">{Math.round(totalG).toLocaleString()}</Text>
                 <Text variant="body" tone="muted">
-                  g
+                  {totalUnit}
                 </Text>
               </View>
             ) : (
@@ -244,7 +248,7 @@ export default function EntryDetailScreen() {
                       {row.name}
                     </Text>
                     <Text variant="caption" tone="muted">
-                      {Math.round(row.quantityG)} g · {row.proteinG}P / {row.carbsG}C /{' '}
+                      {Math.round(row.quantityG)} {quantityUnitFor(row.catalogFoodId)} · {row.proteinG}P / {row.carbsG}C /{' '}
                       {row.fatG}F
                     </Text>
                   </View>

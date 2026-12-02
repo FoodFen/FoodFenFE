@@ -13,7 +13,7 @@ import { NumberField } from '@/components/ui/NumberField';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Text } from '@/components/ui/Text';
 import { VerifiedTick } from '@/components/ui/VerifiedTick';
-import { foodDisplayName, getCatalogFood } from '@/data/foodCatalog';
+import { foodDisplayName, getCatalogFood, quantityUnitFor, unitOfFood } from '@/data/foodCatalog';
 import {
   useCatalogSearch,
   useQuickLogFood,
@@ -27,7 +27,12 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/cn';
 import { haptics } from '@/lib/haptics';
-import { gramsForServing, isGramServing, nutritionForServing } from '@/lib/nutrition';
+import {
+  gramsForServing,
+  isGramServing,
+  nutritionForServing,
+  servingLabelFor,
+} from '@/lib/nutrition';
 import { colorsFor } from '@/theme/colors';
 import type { CatalogFood } from '@/types/models';
 
@@ -148,7 +153,7 @@ export default function SearchFoodScreen() {
                   key={row.catalogFoodId}
                   name={foodDisplayName(food, locale)}
                   verified={food.verified}
-                  detail={`${Math.round(row.quantityG)} g`}
+                  detail={`${Math.round(row.quantityG)} ${quantityUnitFor(row.catalogFoodId)}`}
                   a11y={t('logSearch', 'recentA11y').replace(
                     '{name}',
                     foodDisplayName(food, locale),
@@ -202,7 +207,7 @@ export default function SearchFoodScreen() {
 function perServingLabel(food: CatalogFood, template: string): string {
   const serving = food.servings.find((s) => s.default) ?? food.servings[0];
   const grams = serving?.grams ?? 100;
-  const label = serving?.label ?? '100 g';
+  const label = serving ? servingLabelFor(serving, unitOfFood(food)) : '100 g';
   const kcal = Math.round((food.per100g.kcal * grams) / 100);
 
   return template.replace('{kcal}', String(kcal)).replace('{serving}', label);
@@ -279,6 +284,7 @@ function PortionStep({
   });
 
   const serving = food.servings.find((s) => s.id === servingId) ?? food.servings[0];
+  const unit = unitOfFood(food);
   const isGram = serving !== undefined && isGramServing(serving);
   const servingQuantity = isGram ? quantity / serving.grams : quantity;
   const grams = serving ? gramsForServing(servingQuantity, serving) : quantity;
@@ -348,7 +354,7 @@ function PortionStep({
                     )}
                   >
                     <Text variant="label" tone={isSelected ? 'onBrand' : 'default'}>
-                      {row.label}
+                      {servingLabelFor(row, unit)}
                     </Text>
                   </Pressable>
                 );
@@ -378,7 +384,10 @@ function PortionStep({
             <Text variant="title">{nutrition.kcal.toLocaleString()}</Text>
           </View>
           <View className="gap-2 border-t border-border pt-3">
-            <Row label={t('logIngredient', 'weight')} value={`${Math.round(grams)} g`} />
+            <Row
+              label={t('logIngredient', unit === 'ml' ? 'weightMl' : 'weight')}
+              value={`${Math.round(grams)} ${unit}`}
+            />
             <Row
               label={t('onboardingFinalize', 'protein')}
               value={`${nutrition.proteinG} g`}

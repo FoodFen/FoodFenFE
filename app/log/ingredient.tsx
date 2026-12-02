@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/Input';
 import { NumberField } from '@/components/ui/NumberField';
 import { Text } from '@/components/ui/Text';
 import { VerifiedTick } from '@/components/ui/VerifiedTick';
-import { foodDisplayName } from '@/data/foodCatalog';
+import { foodDisplayName, unitOfFood } from '@/data/foodCatalog';
 import { per100gOf, useDraftStore } from '@/features/diary/draftStore';
 import { useCatalogSearch } from '@/features/diary/queries';
 import { useIsPremium } from '@/features/profile/store';
@@ -20,7 +20,12 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/cn';
 import { haptics } from '@/lib/haptics';
-import { gramsForServing, isGramServing, nutritionForServing } from '@/lib/nutrition';
+import {
+  gramsForServing,
+  isGramServing,
+  nutritionForServing,
+  servingLabelFor,
+} from '@/lib/nutrition';
 import { colorsFor } from '@/theme/colors';
 import type { CatalogFood } from '@/types/models';
 
@@ -90,7 +95,10 @@ export default function AddIngredientScreen() {
               setSelected(food);
             }}
             accessibilityRole="button"
-            accessibilityLabel={t('logIngredient', 'foodA11y')
+            accessibilityLabel={t(
+              'logIngredient',
+              unitOfFood(food) === 'ml' ? 'foodA11yMl' : 'foodA11y',
+            )
               .replace('{name}', foodDisplayName(food, locale))
               .replace('{kcal}', String(food.per100g.kcal))}
             className="flex-row items-center gap-3 border-b border-border px-4 py-3 active:bg-surface-alt"
@@ -103,10 +111,10 @@ export default function AddIngredientScreen() {
                 <VerifiedTick verified={food.verified} />
               </View>
               <Text variant="caption" tone="muted">
-                {t('logIngredient', 'kcalPer100g').replace(
-                  '{kcal}',
-                  String(food.per100g.kcal),
-                )}
+                {t(
+                  'logIngredient',
+                  unitOfFood(food) === 'ml' ? 'kcalPer100ml' : 'kcalPer100g',
+                ).replace('{kcal}', String(food.per100g.kcal))}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color={colors.fgSubtle} />
@@ -174,6 +182,7 @@ function PortionForm({
   const updateIngredient = useDraftStore((state) => state.updateIngredient);
   const isPremium = useIsPremium();
   const { t, locale } = useTranslation();
+  const unit = unitOfFood(food);
 
   const [quantityText, setQuantityText] = useState(() => {
     if (!food.servings[0] || !isGramServing(food.servings[0])) return '1';
@@ -292,7 +301,7 @@ function PortionForm({
                   )}
                 >
                   <Text variant="label" tone={isSelected ? 'onBrand' : 'default'}>
-                    {row.label}
+                    {servingLabelFor(row, unit)}
                   </Text>
                 </Pressable>
               );
@@ -308,7 +317,10 @@ function PortionForm({
         </View>
 
         <View className="gap-2 border-t border-border pt-3">
-          <Row label={t('logIngredient', 'weight')} value={`${Math.round(grams)} g`} />
+          <Row
+            label={t('logIngredient', unit === 'ml' ? 'weightMl' : 'weight')}
+            value={`${Math.round(grams)} ${unit}`}
+          />
           <Row label={t('onboardingFinalize', 'protein')} value={`${nutrition.proteinG} g`} />
           <Row label={t('onboardingFinalize', 'carbs')} value={`${nutrition.carbsG} g`} />
           <Row label={t('onboardingFinalize', 'fat')} value={`${nutrition.fatG} g`} />

@@ -137,4 +137,6 @@ export interface CatalogFood {
   verified?: boolean;
   /** Hidden from search and recents, still resolvable by id. */
   archived?: boolean;
+  /** Set by barcode lookup when the package is sized in ml; drinks in the catalog use the `do-uong` category. */
+  liquid?: boolean;
 }

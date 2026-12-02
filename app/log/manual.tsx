@@ -30,7 +30,7 @@ import { NumberField } from '@/components/ui/NumberField';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Text } from '@/components/ui/Text';
 import { VerifiedTick } from '@/components/ui/VerifiedTick';
-import { foodDisplayName } from '@/data/foodCatalog';
+import { foodDisplayName, unitOfFood } from '@/data/foodCatalog';
 import { useAuthStore } from '@/features/auth/store';
 import { isAiQuotaSpent } from '@/features/diary/aiQuota';
 import { per100gOf, useDraftStore } from '@/features/diary/draftStore';
@@ -277,6 +277,7 @@ export default function ManualEntryScreen() {
 
   const [amount, setAmount] = useState<number | null>(null);
   const [amountUnit, setAmountUnit] = useState<AmountUnit>('g');
+  const [isDrink, setIsDrink] = useState(false);
   const [kcal, setKcal] = useState<number | null>(null);
   const [carbsG, setCarbsG] = useState<number | null>(null);
   const [proteinG, setProteinG] = useState<number | null>(null);
@@ -324,6 +325,7 @@ export default function ManualEntryScreen() {
     setName(foodDisplayName(food, locale));
     setAmount(serving ? Math.round(serving.grams) : null);
     setAmountUnit('g');
+    setIsDrink(unitOfFood(food) === 'ml');
     setKcal(n.kcal);
     setCarbsG(n.carbsG);
     setProteinG(n.proteinG);
@@ -448,7 +450,10 @@ export default function ManualEntryScreen() {
               <TextInput
                 className="flex-1 font-bold font-sans text-[26.25px] text-fg"
                 value={name}
-                onChangeText={setName}
+                onChangeText={(next) => {
+                  setName(next);
+                  setIsDrink(false);
+                }}
                 onFocus={() => {
                   if (blurTimer.current) clearTimeout(blurTimer.current);
                   setNameFocused(true);
@@ -511,7 +516,7 @@ export default function ManualEntryScreen() {
               <Field label={t('logManual', 'amountEaten')}>
                 <View className="flex-row items-center gap-2">
                   <UnitPill
-                    label={t('logManual', 'grams')}
+                    label={t('logManual', isDrink ? 'milliliters' : 'grams')}
                     selected={amountUnit === 'g'}
                     onPress={() => setAmountUnit('g')}
                   />

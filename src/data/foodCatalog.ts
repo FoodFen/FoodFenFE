@@ -142,6 +142,15 @@ export function getCatalogFood(id: string): CatalogFood | undefined {
   return FOODS_BY_ID.get(id) ?? getScannedFood(id);
 }
 
+/** Drinks are stored in grams (1 ml = 1 g) and only displayed as ml. */
+export function unitOfFood(food: CatalogFood | undefined): 'g' | 'ml' {
+  return food && (food.category === 'do-uong' || food.liquid === true) ? 'ml' : 'g';
+}
+
+export function quantityUnitFor(catalogFoodId: string | null | undefined): 'g' | 'ml' {
+  return unitOfFood(catalogFoodId ? getCatalogFood(catalogFoodId) : undefined);
+}
+
 const MICROSECONDS = /(\.\d{3})\d+/;
 
 /** The server stamps microseconds; JS engines only agree on milliseconds. */

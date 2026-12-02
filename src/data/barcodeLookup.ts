@@ -14,7 +14,7 @@ import { getScannedFood, saveScannedFood } from './foodCatalog';
  */
 
 const OFF_URL = 'https://world.openfoodfacts.org/api/v2/product';
-const OFF_FIELDS = 'product_name,product_name_vi,brands,nutriments,serving_quantity';
+const OFF_FIELDS = 'product_name,product_name_vi,brands,nutriments,serving_quantity,quantity,product_quantity,product_quantity_unit';
 const KJ_PER_KCAL = 4.184;
 
 // Open Food Facts sends numbers as numbers or numeric strings, and omits them freely.
@@ -32,6 +32,9 @@ const responseSchema = z.object({
       product_name_vi: z.string().nullish(),
       brands: z.string().nullish(),
       serving_quantity: num,
+      quantity: z.string().nullish(),
+      product_quantity: num,
+      product_quantity_unit: z.string().nullish(),
       nutriments: z
         .object({
           'energy-kcal_100g': num,
@@ -45,6 +48,31 @@ const responseSchema = z.object({
     })
     .optional(),
 });
+
+const PACKAGE_UNITS: Record<string, { factor: number; liquid: boolean }> = {
+  ml: { factor: 1, liquid: true },
+  cl: { factor: 10, liquid: true },
+  l: { factor: 1000, liquid: true },
+  g: { factor: 1, liquid: false },
+  kg: { factor: 1000, liquid: false },
+};
+const PACKAGE_TEXT = /(\d+(?:[.,]\d+)?)\s*(ml|cl|l|g|kg)\b/gi;
+
+function packageOf(
+  product: NonNullable<z.infer<typeof responseSchema>['product']>,
+): { size: number; liquid: boolean } | undefined {
+  const unit = PACKAGE_UNITS[product.product_quantity_unit?.trim().toLowerCase() ?? ''];
+  if (unit && product.product_quantity && product.product_quantity > 0) {
+    return { size: product.product_quantity * unit.factor, liquid: unit.liquid };
+  }
+
+  const last = [...(product.quantity ?? '').matchAll(PACKAGE_TEXT)].pop();
+  const textUnit = PACKAGE_UNITS[last?.[2]?.toLowerCase() ?? ''];
+  const size = Number(last?.[1]?.replace(',', '.'));
+  if (!textUnit || !(size > 0)) return undefined;
+
+  return { size: size * textUnit.factor, liquid: textUnit.liquid };
+}
 
 function toCatalogFood(
   code: string,
@@ -65,15 +93,25 @@ function toCatalogFood(
 
   const id = `off:${code}`;
   const servingGrams = product.serving_quantity ?? 0;
+  const pack = packageOf(product);
+  const unit = pack?.liquid ? 'ml' : 'g';
   const servings: CatalogServing[] = [];
 
   // A 100 g package serving would be mistaken for the plain "100 g" serving.
   if (servingGrams > 0 && servingGrams !== 100) {
     servings.push({
       id: `${id}-s0`,
-      label: `1 phần (~${Math.round(servingGrams)} g)`,
+      label: `1 phần (~${Math.round(servingGrams)} ${unit})`,
       grams: servingGrams,
       default: true,
+    });
+  }
+  if (pack && pack.size !== servingGrams && pack.size !== 100) {
+    servings.push({
+      id: `${id}-pkg`,
+      label: `1 sản phẩm (~${Math.round(pack.size)} ${unit})`,
+      grams: pack.size,
+      default: servings.length === 0,
     });
   }
   servings.push({ id: `${id}-s${servings.length}`, label: '100 g', grams: 100 });
@@ -92,6 +130,7 @@ function toCatalogFood(
       fiberG: n.fiber_100g ?? null,
     },
     servings,
+    ...(pack?.liquid ? { liquid: true } : {}),
   };
 }
 

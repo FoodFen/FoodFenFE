@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/Input';
 import { NumberField } from '@/components/ui/NumberField';
 import { Text } from '@/components/ui/Text';
 import { VerifiedTick } from '@/components/ui/VerifiedTick';
+import { quantityUnitFor } from '@/data/foodCatalog';
 import {
   draftName,
   draftTotals,
@@ -222,7 +223,7 @@ export default function MealComposerScreen() {
                       ) : null}
                     </View>
                     <Text variant="caption" tone="muted">
-                      {Math.round(row.quantityG)} g · {row.proteinG}P / {row.carbsG}C /{' '}
+                      {Math.round(row.quantityG)} {quantityUnitFor(row.catalogFoodId)} · {row.proteinG}P / {row.carbsG}C /{' '}
                       {row.fatG}F
                     </Text>
                     {isPremium && (row.fiberG === undefined || row.fiberG === null) ? (
@@ -260,8 +261,13 @@ export default function MealComposerScreen() {
                       autoCapitalize="sentences"
                     />
                     <NumberField
-                      label={t('logMeal', 'ingredientGramsLabel')}
-                      suffix="g"
+                      label={t(
+                        'logMeal',
+                        quantityUnitFor(row.catalogFoodId) === 'ml'
+                          ? 'ingredientMlLabel'
+                          : 'ingredientGramsLabel',
+                      )}
+                      suffix={quantityUnitFor(row.catalogFoodId)}
                       value={Math.round(row.quantityG)}
                       onChange={(grams) => changeGrams(row, grams)}
                       min={1}
