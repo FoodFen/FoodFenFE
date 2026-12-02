@@ -7,15 +7,18 @@ import { getScannedFood, saveScannedFood } from './foodCatalog';
 /**
  * Barcode -> food, via Open Food Facts.
  *
- * A product already scanned once is answered from local storage with no
- * network; a fresh hit is saved there (and resolves through `getCatalogFood`
- * from then on). Misses are never stored, and network failures propagate so
- * the caller can tell "not found" from "could not look".
+ * A product saved at the current SCAN_VERSION is answered from local storage
+ * with no network. One saved by an older version is re-fetched when online,
+ * and the saved copy is returned if that fails. A fresh hit is saved there
+ * (and resolves through `getCatalogFood` from then on). Misses are never
+ * stored, and network failures propagate when nothing is saved so the caller
+ * can tell "not found" from "could not look".
  */
 
 const OFF_URL = 'https://world.openfoodfacts.org/api/v2/product';
 const OFF_FIELDS = 'product_name,product_name_vi,brands,nutriments,serving_quantity,quantity,product_quantity,product_quantity_unit';
 const KJ_PER_KCAL = 4.184;
+const SCAN_VERSION = 2;
 
 // Open Food Facts sends numbers as numbers or numeric strings, and omits them freely.
 const num = z.unknown().transform((value) => {
@@ -131,22 +134,31 @@ function toCatalogFood(
     },
     servings,
     ...(pack?.liquid ? { liquid: true } : {}),
+    scanVersion: SCAN_VERSION,
   };
 }
 
 export async function lookupBarcode(code: string): Promise<CatalogFood | null> {
   const saved = getScannedFood(`off:${code}`);
-  if (saved) return saved;
+  if (saved?.scanVersion === SCAN_VERSION) return saved;
 
-  const response = await fetch(
-    `${OFF_URL}/${encodeURIComponent(code)}.json?fields=${OFF_FIELDS}`,
-    { headers: { 'User-Agent': 'FoodFen/1.0' } },
-  );
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`Open Food Facts responded ${response.status}.`);
+  try {
+    const response = await fetch(
+      `${OFF_URL}/${encodeURIComponent(code)}.json?fields=${OFF_FIELDS}`,
+      { headers: { 'User-Agent': 'FoodFen/1.0' } },
+    );
+    if (response.status === 404) return saved ?? null;
+    if (!response.ok) throw new Error(`Open Food Facts responded ${response.status}.`);
 
-  const food = toCatalogFood(code, responseSchema.parse(await response.json()));
-  if (food) saveScannedFood(food);
+    const food = toCatalogFood(code, responseSchema.parse(await response.json()));
+    if (!food) return saved ?? null;
 
-  return food;
+    saveScannedFood(food);
+
+    return food;
+  } catch (error) {
+    if (saved) return saved;
+
+    throw error;
+  }
 }

@@ -139,4 +139,6 @@ export interface CatalogFood {
   archived?: boolean;
   /** Set by barcode lookup when the package is sized in ml; drinks in the catalog use the `do-uong` category. */
   liquid?: boolean;
+  /** Barcode lookups only: the shape version the product was saved with; older saves are re-fetched once. */
+  scanVersion?: number;
 }
